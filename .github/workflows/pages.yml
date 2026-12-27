@@ -1,0 +1,61 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Validate public Supabase configuration
+        run: |
+          node <<'NODE'
+          const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } = process.env
+          let validUrl = false
+          try { validUrl = new URL(url).protocol === 'https:' } catch {}
+          let validKey = /^sb_publishable_[A-Za-z0-9_-]+$/.test(key || '')
+          if (!validKey && key) {
+            try { validKey = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role === 'anon' } catch {}
+          }
+          if (!validUrl || !validKey) {
+            console.error('Set VITE_SUPABASE_URL and a publishable or legacy anon VITE_SUPABASE_ANON_KEY in repository Actions variables. Never use a secret or service_role key.')
+            process.exit(1)
+          }
+          NODE
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

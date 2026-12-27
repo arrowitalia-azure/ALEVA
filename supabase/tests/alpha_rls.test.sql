@@ -2,14 +2,15 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(12);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'aleva-test-a@example.invalid'),
   ('00000000-0000-0000-0000-000000000002', 'aleva-test-b@example.invalid'),
   ('00000000-0000-0000-0000-000000000003', 'aleva-test-denied@example.invalid');
 insert into aleva_private.alpha_admins(user_id) values
-  ('00000000-0000-0000-0000-000000000001'),
+  ('00000000-0000-0000-0000-000000000001');
+insert into aleva_private.alpha_users(user_id) values
   ('00000000-0000-0000-0000-000000000002');
 insert into public.aleva_categories(id, user_id, name) values
   ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'A'),
@@ -54,5 +55,36 @@ select throws_ok(
   $$insert into storage.objects(bucket_id, name) values ('aleva-wardrobe', '00000000-0000-0000-0000-000000000003/test.jpg')$$,
   '42501', null, 'Non-Alpha cannot write its own storage prefix'
 );
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', true);
+select ok(public.aleva_is_alpha(), 'Explicitly allowed ordinary user has Alpha access');
+select is((select count(*) from public.aleva_categories), 1::bigint, 'Ordinary user sees only its categories');
+select is((select count(*) from public.aleva_garments where id = '20000000-0000-0000-0000-000000000001'), 0::bigint, 'Ordinary user cannot read an admin garment');
+select throws_ok(
+  $$insert into storage.objects(bucket_id, name) values ('aleva-wardrobe', '00000000-0000-0000-0000-000000000001/foreign.jpg')$$,
+  '42501', null, 'Ordinary user cannot write another storage prefix'
+);
+select lives_ok(
+  $$insert into storage.objects(bucket_id, name) values ('aleva-wardrobe', '00000000-0000-0000-0000-000000000002/own.jpg')$$,
+  'Ordinary user can write its own storage prefix'
+);
+select throws_ok(
+  $$select * from aleva_private.alpha_users$$,
+  '42501', null, 'Ordinary user cannot read or manage the allowlist'
+);
+select throws_ok(
+  $$insert into aleva_private.alpha_admins(user_id) values ('00000000-0000-0000-0000-000000000002')$$,
+  '42501', null, 'Ordinary user cannot grant itself admin access'
+);
+reset role;
+delete from aleva_private.alpha_users where user_id = '00000000-0000-0000-0000-000000000002';
+set local role authenticated;
+select ok(not public.aleva_is_alpha(), 'Revoked user no longer has Alpha access');
+select is((select count(*) from public.aleva_categories), 0::bigint, 'Revoked user cannot read application rows');
+select throws_ok(
+  $$insert into storage.objects(bucket_id, name) values ('aleva-wardrobe', '00000000-0000-0000-0000-000000000002/after-revoke.jpg')$$,
+  '42501', null, 'Revoked user cannot write its own storage prefix'
+);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
+select ok(public.aleva_is_alpha(), 'Existing admin remains authorized after ordinary user revocation');
 select * from finish();
 rollback;

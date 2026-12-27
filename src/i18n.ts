@@ -1,7 +1,7 @@
 const it = {
   tagline: 'Il tuo stile. Il tuo mondo.', alpha: 'ALPHA PRIVATA', setup: 'Configurazione richiesta',
   setupText: 'Configura Supabase nel file .env: consulta le istruzioni nel progetto. Nessun dato dimostrativo viene caricato.',
-  welcome: 'Uno spazio tutto tuo.', intro: 'Il tuo guardaroba, organizzato con cura. Accedi con il tuo account amministratore.',
+  welcome: 'Uno spazio tutto tuo.', intro: 'Il tuo guardaroba, organizzato con cura. Accedi con il tuo account autorizzato.',
   email: 'Email', password: 'Password', login: 'Accedi', logout: 'Esci', loading: 'Caricamento…',
   denied: 'Questo account non è autorizzato per l’Alpha privata.', retry: 'Riprova',
   wardrobe: 'Armadio', outfits: 'Outfit', settings: 'Profilo', pieces: 'I tuoi capi',
@@ -39,7 +39,7 @@ type Key = keyof typeof it
 const en: Record<Key, string> = {
   tagline: 'Your style. Your world.', alpha: 'PRIVATE ALPHA', setup: 'Setup required',
   setupText: 'Configure Supabase in .env: see the project instructions. No demo data is loaded.',
-  welcome: 'A space of your own.', intro: 'Your wardrobe, thoughtfully organized. Sign in with your administrator account.',
+  welcome: 'A space of your own.', intro: 'Your wardrobe, thoughtfully organized. Sign in with your authorized account.',
   email: 'Email', password: 'Password', login: 'Sign in', logout: 'Sign out', loading: 'Loading…',
   denied: 'This account is not authorized for the private Alpha.', retry: 'Retry',
   wardrobe: 'Wardrobe', outfits: 'Outfits', settings: 'Profile', pieces: 'Your pieces',
