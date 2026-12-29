@@ -5,6 +5,7 @@ import { deleteGarment, loadData, saveGarment, signedImages, type GarmentInput }
 import { filterGarments } from './lib/wardrobe'
 import { PhotoPicker } from './PhotoPicker'
 import { Weather } from './Weather'
+import { ColorSeason } from './ColorSeason'
 import { translate, type Language, type Translator } from './i18n'
 import type { Category, Garment, GarmentStatus, Outfit } from './types'
 
@@ -97,7 +98,8 @@ function PrivateApp({ session, t, language }: { session: Session; t: Translator;
 }
 
 function Workspace({ session, t, language }: { session: Session; t: Translator; language: Language }) {
-  const [tab, setTab] = useState<'wardrobe' | 'outfits' | 'settings' | 'weather'>('wardrobe')
+  const [tab, setTab] = useState<'wardrobe' | 'outfits' | 'settings' | 'weather' | 'colorSeason'>('wardrobe')
+  const [visitedColorSeason, setVisitedColorSeason] = useState(false)
   const [categories, setCategories] = useState<Category[]>([])
   const [garments, setGarments] = useState<Garment[]>([])
   const [outfits, setOutfits] = useState<Outfit[]>([])
@@ -171,11 +173,12 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
   if (loading) return <main className="auth">{t('loading')}</main>
   return <main className="workspace" id="home">
     <nav className="tabs" aria-label="ALEVA">
-      {(['wardrobe', 'outfits', 'settings', 'weather'] as const).map(item => <button key={item} className={tab === item ? 'active' : ''} onClick={() => setTab(item)} aria-current={tab === item ? 'page' : undefined}>{t(item)}</button>)}
+      {(['wardrobe', 'outfits', 'settings', 'weather', 'colorSeason'] as const).map(item => <button key={item} className={tab === item ? 'active' : ''} onClick={() => { setTab(item); if (item === 'colorSeason') setVisitedColorSeason(true) }} aria-current={tab === item ? 'page' : undefined}>{t(item)}</button>)}
     </nav>
     {error && <div className="banner error" role="alert">{t('error')}: {error}<button onClick={() => setError('')} aria-label={t('close')}>×</button></div>}
     {notice && <div className="banner" role="status">{notice}<button onClick={() => setNotice('')} aria-label={t('close')}>×</button></div>}
     <div hidden={tab !== 'weather'}><Weather t={t} language={language} /></div>
+    {visitedColorSeason && <div hidden={tab !== 'colorSeason'}><ColorSeason client={client!} userId={userId} t={t} /></div>}
     {tab === 'wardrobe' && <>
       <div className="section-heading"><div><p className="eyebrow">01 / ALEVA</p><h1>{t('pieces')}</h1><p>{t('wardrobeIntro')}</p></div><button className="primary" onClick={() => setEditing('new')}>+ {t('addGarment')}</button></div>
       <div className="filters">

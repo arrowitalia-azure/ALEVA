@@ -41,6 +41,16 @@ const it = {
   weatherError: 'Impossibile caricare il meteo. Controlla la connessione e riprova.', weatherCurrent: 'Meteo attuale', weatherObserved: 'Aggiornato',
   weatherForecast: 'Previsioni giornaliere', weatherRainChance: 'Probabilità di precipitazioni', weatherSource: 'Dati e previsioni: Open-Meteo.',
   weatherClear: 'Sereno', weatherCloudy: 'Nuvoloso', weatherFog: 'Nebbia', weatherRain: 'Pioggia', weatherSnow: 'Neve', weatherShowers: 'Rovesci', weatherStorm: 'Temporale', weatherUnknown: 'Condizione non disponibile',
+  colorSeason: 'Armocromia', colorSeasonIntro: 'Scegli tu una stagione: non viene effettuata alcuna analisi. Colori e abbinamenti sono esempi orientativi e personali, non regole: indossa ciò che preferisci.',
+  colorSeasonPrivacy: 'La scelta salvata è associata al tuo profilo privato. Puoi cambiarla o rimuoverla in qualsiasi momento.',
+  colorSeasonChoose: 'La tua scelta manuale', colorSeasonNone: 'Nessuna stagione selezionata', colorSeasonEmpty: 'Seleziona una stagione per vedere alcuni esempi di palette.',
+  colorSeasonUnsaved: 'Modifica non ancora salvata.', colorSeasonLoadError: 'Impossibile caricare la scelta. Riprova; se il problema persiste, contatta l’amministratore.',
+  colorSeasonSaveError: 'Impossibile salvare la scelta. Riprova.', colorRecommended: 'Colori suggeriti', colorAlternatives: 'Altre idee', colorCombinations: 'Esempi di abbinamenti',
+  spring: 'Primavera', summer: 'Estate', autumn: 'Autunno', winter: 'Inverno',
+  coral: 'Corallo', warmIvory: 'Avorio caldo', leafGreen: 'Verde foglia', aqua: 'Acqua', camel: 'Cammello', warmNavy: 'Blu navy caldo',
+  dustyRose: 'Rosa polvere', lavender: 'Lavanda', slateBlue: 'Blu ardesia', coolGray: 'Grigio freddo', plum: 'Prugna', softWhite: 'Bianco morbido',
+  terracotta: 'Terracotta', olive: 'Verde oliva', mustard: 'Senape', cream: 'Crema', teal: 'Petrolio', brown: 'Marrone',
+  cobalt: 'Blu cobalto', fuchsia: 'Fucsia', emerald: 'Verde smeraldo', white: 'Bianco', black: 'Nero', burgundy: 'Borgogna',
 } as const
 
 type Key = keyof typeof it
@@ -87,6 +97,16 @@ const en: Record<Key, string> = {
   weatherError: 'Could not load the weather. Check your connection and try again.', weatherCurrent: 'Current weather', weatherObserved: 'Updated',
   weatherForecast: 'Daily forecast', weatherRainChance: 'Precipitation probability', weatherSource: 'Weather and forecasts: Open-Meteo.',
   weatherClear: 'Clear', weatherCloudy: 'Cloudy', weatherFog: 'Fog', weatherRain: 'Rain', weatherSnow: 'Snow', weatherShowers: 'Showers', weatherStorm: 'Thunderstorm', weatherUnknown: 'Condition unavailable',
+  colorSeason: 'Color palette', colorSeasonIntro: 'Choose a season yourself: no analysis is performed. Colors and combinations are personal, illustrative suggestions, not rules: wear what you like.',
+  colorSeasonPrivacy: 'Your saved choice is associated with your private profile. You can change or remove it at any time.',
+  colorSeasonChoose: 'Your manual choice', colorSeasonNone: 'No season selected', colorSeasonEmpty: 'Choose a season to see some example palettes.',
+  colorSeasonUnsaved: 'Changes not yet saved.', colorSeasonLoadError: 'Could not load your choice. Retry; if the problem persists, contact the administrator.',
+  colorSeasonSaveError: 'Could not save your choice. Try again.', colorRecommended: 'Suggested colors', colorAlternatives: 'Other ideas', colorCombinations: 'Example combinations',
+  spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter',
+  coral: 'Coral', warmIvory: 'Warm ivory', leafGreen: 'Leaf green', aqua: 'Aqua', camel: 'Camel', warmNavy: 'Warm navy',
+  dustyRose: 'Dusty rose', lavender: 'Lavender', slateBlue: 'Slate blue', coolGray: 'Cool gray', plum: 'Plum', softWhite: 'Soft white',
+  terracotta: 'Terracotta', olive: 'Olive', mustard: 'Mustard', cream: 'Cream', teal: 'Teal', brown: 'Brown',
+  cobalt: 'Cobalt blue', fuchsia: 'Fuchsia', emerald: 'Emerald', white: 'White', black: 'Black', burgundy: 'Burgundy',
 }
 
 export type Language = 'it' | 'en'
