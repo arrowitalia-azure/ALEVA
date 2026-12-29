@@ -33,6 +33,14 @@ const it = {
   imageCleanup: 'Salvataggio riuscito, ma non è stato possibile rimuovere una vecchia immagine. Controlla Storage.',
   imageLoadError: 'Impossibile caricare una o più immagini private.',
   missingGarment: 'Capo non disponibile', moveUp: 'Sposta prima', moveDown: 'Sposta dopo',
+  weather: 'Meteo', weatherPrivacy: 'Solo su tua richiesta: la ricerca della città o le coordinate GPS vengono inviate a Open-Meteo per ottenere il meteo. La posizione è temporanea e non viene salvata in ALEVA o Supabase.',
+  weatherUseGps: 'Usa posizione GPS', weatherGps: 'Posizione GPS', weatherCity: 'Cerca una città', weatherSearch: 'Cerca',
+  weatherResults: 'Città trovate', weatherNoResults: 'Nessuna città trovata.', weatherSearchError: 'Impossibile cercare la città. Controlla la connessione e riprova.',
+  weatherLocating: 'Ricerca della posizione…', weatherDenied: 'Permesso di posizione negato. Cambia i permessi del browser oppure cerca una città.',
+  weatherUnavailable: 'Posizione non disponibile. Usa HTTPS o localhost, controlla il GPS oppure cerca una città.',
+  weatherError: 'Impossibile caricare il meteo. Controlla la connessione e riprova.', weatherCurrent: 'Meteo attuale', weatherObserved: 'Aggiornato',
+  weatherForecast: 'Previsioni giornaliere', weatherRainChance: 'Probabilità di precipitazioni', weatherSource: 'Dati e previsioni: Open-Meteo.',
+  weatherClear: 'Sereno', weatherCloudy: 'Nuvoloso', weatherFog: 'Nebbia', weatherRain: 'Pioggia', weatherSnow: 'Neve', weatherShowers: 'Rovesci', weatherStorm: 'Temporale', weatherUnknown: 'Condizione non disponibile',
 } as const
 
 type Key = keyof typeof it
@@ -71,6 +79,14 @@ const en: Record<Key, string> = {
   imageCleanup: 'Saved, but an old image could not be removed. Check Storage.',
   imageLoadError: 'Could not load one or more private images.',
   missingGarment: 'Garment unavailable', moveUp: 'Move earlier', moveDown: 'Move later',
+  weather: 'Weather', weatherPrivacy: 'Only when requested: your city search or GPS coordinates are sent to Open-Meteo to retrieve weather. Your location is temporary and is not saved in ALEVA or Supabase.',
+  weatherUseGps: 'Use GPS location', weatherGps: 'GPS location', weatherCity: 'Search for a city', weatherSearch: 'Search',
+  weatherResults: 'Cities found', weatherNoResults: 'No cities found.', weatherSearchError: 'Could not search for the city. Check your connection and try again.',
+  weatherLocating: 'Finding your location…', weatherDenied: 'Location permission denied. Change your browser permissions or search for a city.',
+  weatherUnavailable: 'Location unavailable. Use HTTPS or localhost, check GPS or search for a city.',
+  weatherError: 'Could not load the weather. Check your connection and try again.', weatherCurrent: 'Current weather', weatherObserved: 'Updated',
+  weatherForecast: 'Daily forecast', weatherRainChance: 'Precipitation probability', weatherSource: 'Weather and forecasts: Open-Meteo.',
+  weatherClear: 'Clear', weatherCloudy: 'Cloudy', weatherFog: 'Fog', weatherRain: 'Rain', weatherSnow: 'Snow', weatherShowers: 'Showers', weatherStorm: 'Thunderstorm', weatherUnknown: 'Condition unavailable',
 }
 
 export type Language = 'it' | 'en'

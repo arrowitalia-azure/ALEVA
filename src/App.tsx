@@ -4,6 +4,7 @@ import { supabase } from './lib/supabase'
 import { deleteGarment, loadData, saveGarment, signedImages, type GarmentInput } from './lib/api'
 import { filterGarments } from './lib/wardrobe'
 import { PhotoPicker } from './PhotoPicker'
+import { Weather } from './Weather'
 import { translate, type Language, type Translator } from './i18n'
 import type { Category, Garment, GarmentStatus, Outfit } from './types'
 
@@ -48,7 +49,7 @@ export default function App() {
       : !ready ? <main className="auth">{t('loading')}</main>
       : sessionError ? <main className="auth"><h1>{t('error')}</h1><p role="alert">{sessionError}</p><button className="secondary" onClick={() => window.location.reload()}>{t('retry')}</button></main>
       : !session ? <Login t={t} />
-      : <PrivateApp key={session.user.id} session={session} t={t} />}
+      : <PrivateApp key={session.user.id} session={session} t={t} language={language} />}
   </div>
 }
 
@@ -73,7 +74,7 @@ function Login({ t }: { t: Translator }) {
   </main>
 }
 
-function PrivateApp({ session, t }: { session: Session; t: Translator }) {
+function PrivateApp({ session, t, language }: { session: Session; t: Translator; language: Language }) {
   const [access, setAccess] = useState<'loading' | 'allowed' | 'denied' | 'error'>('loading')
   const [accessError, setAccessError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -92,11 +93,11 @@ function PrivateApp({ session, t }: { session: Session; t: Translator }) {
     {accessError && access === 'error' && <p role="alert">{accessError}</p>}
     <button className="secondary" onClick={() => setRetry(value => value + 1)}>{t('retry')}</button>
   </main>
-  return <Workspace session={session} t={t} />
+  return <Workspace session={session} t={t} language={language} />
 }
 
-function Workspace({ session, t }: { session: Session; t: Translator }) {
-  const [tab, setTab] = useState<'wardrobe' | 'outfits' | 'settings'>('wardrobe')
+function Workspace({ session, t, language }: { session: Session; t: Translator; language: Language }) {
+  const [tab, setTab] = useState<'wardrobe' | 'outfits' | 'settings' | 'weather'>('wardrobe')
   const [categories, setCategories] = useState<Category[]>([])
   const [garments, setGarments] = useState<Garment[]>([])
   const [outfits, setOutfits] = useState<Outfit[]>([])
@@ -170,10 +171,11 @@ function Workspace({ session, t }: { session: Session; t: Translator }) {
   if (loading) return <main className="auth">{t('loading')}</main>
   return <main className="workspace" id="home">
     <nav className="tabs" aria-label="ALEVA">
-      {(['wardrobe', 'outfits', 'settings'] as const).map(item => <button key={item} className={tab === item ? 'active' : ''} onClick={() => setTab(item)}>{t(item)}</button>)}
+      {(['wardrobe', 'outfits', 'settings', 'weather'] as const).map(item => <button key={item} className={tab === item ? 'active' : ''} onClick={() => setTab(item)} aria-current={tab === item ? 'page' : undefined}>{t(item)}</button>)}
     </nav>
     {error && <div className="banner error" role="alert">{t('error')}: {error}<button onClick={() => setError('')} aria-label={t('close')}>×</button></div>}
     {notice && <div className="banner" role="status">{notice}<button onClick={() => setNotice('')} aria-label={t('close')}>×</button></div>}
+    <div hidden={tab !== 'weather'}><Weather t={t} language={language} /></div>
     {tab === 'wardrobe' && <>
       <div className="section-heading"><div><p className="eyebrow">01 / ALEVA</p><h1>{t('pieces')}</h1><p>{t('wardrobeIntro')}</p></div><button className="primary" onClick={() => setEditing('new')}>+ {t('addGarment')}</button></div>
       <div className="filters">
