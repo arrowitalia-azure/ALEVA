@@ -4,7 +4,7 @@ Applicazione indipendente, mobile-first, in Alpha ad accesso **riservato**. Il s
 
 ## Architettura e struttura
 
-- `src/`: React, TypeScript e Vite; CSS con variabili per tema chiaro/scuro, dizionario italiano/inglese, sessione e interfaccia responsive. Nessun servizio AI o dato fittizio.
+- `src/`: React, TypeScript e Vite; CSS con variabili per tema chiaro/scuro, dizionario italiano/inglese, sessione e interfaccia responsive. Nessun dato dimostrativo.
 - `src/lib/`: client Supabase, operazioni di guardaroba e immagini, filtri.
 - `supabase/migrations/`: schema PostgreSQL, vincoli, funzione transazionale per outfit, RLS e bucket privato. API e Storage sono forniti direttamente da Supabase; non esiste un server ALEVA separato.
 
@@ -12,7 +12,9 @@ La Fase 1 comprende profilo, login riservato, categorie e capi CRUD, immagini or
 
 Il primo blocco della Fase 2 aggiunge la scheda Meteo: meteo attuale e previsioni giornaliere Open-Meteo per una città cercata oppure per la posizione GPS, richiesta solo premendo il pulsante e previa autorizzazione del browser (HTTPS o localhost). Una città selezionata è temporanea; il pulsante GPS permette di tornare alla posizione corrente. Nessuna posizione è salvata in ALEVA o Supabase. La ricerca invia il testo a Open-Meteo, mentre la richiesta meteo invia le coordinate a Open-Meteo; non vengono effettuate richieste meteo automatiche all'apertura.
 
-Il blocco armocromia permette di scegliere, cambiare o rimuovere manualmente una delle quattro stagioni. Colori, alternative e abbinamenti sono esempi orientativi e personali, non un'analisi o regole da seguire; non vengono usati selfie né AI. La scelta è salvata nel profilo privato dell'utente ed è protetta dalle stesse policy RLS. Prima di usare questa funzione occorre applicare la migration `202612290001_color_season.sql` al database autorizzato; senza migration la scheda mostra un errore, senza bloccare le altre funzioni.
+Il blocco armocromia permette di scegliere, cambiare o rimuovere manualmente una delle quattro stagioni. Colori, alternative e abbinamenti sono esempi orientativi e personali, non regole da seguire. La scelta è salvata nel profilo privato dell'utente ed è protetta dalle stesse policy RLS. Prima di usare questa funzione occorre applicare la migration `202612290001_color_season.sql` al database autorizzato; senza migration la scheda mostra un errore, senza bloccare le altre funzioni.
+
+È predisposto, **disattivato per impostazione predefinita**, un suggerimento facoltativo da selfie tramite Supabase Edge Function e Microsoft Azure OpenAI. Il selfie viene inviato solo previo consenso esplicito; il suggerimento può essere incerto e non viene salvato senza conferma. Non sostituisce una consulenza professionale. Configurazione, costi, privacy e verifiche indispensabili prima dell'attivazione sono descritti in [docs/configurazione.md](docs/configurazione.md); nessun servizio viene abilitato dalla sola presenza del codice.
 
 ## Schema e sicurezza
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Translator } from './i18n'
 import { requestCamera, stopCamera } from './lib/camera'
 
-export function PhotoPicker({ t, onChange }: { t: Translator; onChange: (file: File | null) => void }) {
+export function PhotoPicker({ t, onChange, selfie = false, disabled = false }: { t: Translator; onChange: (file: File | null) => void; selfie?: boolean; disabled?: boolean }) {
   const [cameraOpen, setCameraOpen] = useState(false)
   const [cameraReady, setCameraReady] = useState(false)
   const [cameraError, setCameraError] = useState('')
@@ -11,6 +11,8 @@ export function PhotoPicker({ t, onChange }: { t: Translator; onChange: (file: F
   const [preview, setPreview] = useState('')
   const videoRef = useRef<HTMLVideoElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => { if (disabled) setCameraOpen(false) }, [disabled])
 
   useEffect(() => {
     if (!photo) { setPreview(''); return }
@@ -29,7 +31,7 @@ export function PhotoPicker({ t, onChange }: { t: Translator; onChange: (file: F
       setCameraOpen(false)
       return
     }
-    requestCamera(navigator.mediaDevices, () => active).then(async result => {
+    requestCamera(navigator.mediaDevices, () => active, selfie ? 'user' : 'environment').then(async result => {
       if (!result) return
       if (!active) { stopCamera(result); return }
       stream = result
@@ -46,7 +48,7 @@ export function PhotoPicker({ t, onChange }: { t: Translator; onChange: (file: F
       if (stream) stopCamera(stream)
       if (videoRef.current) videoRef.current.srcObject = null
     }
-  }, [cameraOpen, t])
+  }, [cameraOpen, t, selfie])
 
   function choose(file: File) {
     setPhoto(file)
@@ -75,11 +77,11 @@ export function PhotoPicker({ t, onChange }: { t: Translator; onChange: (file: F
   }
 
   return <div className="full photo-picker">
-    <label>{t('photo')}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={event => {
+    <label>{t(selfie ? 'selfiePhoto' : 'photo')}<input ref={fileRef} type="file" disabled={disabled} accept="image/jpeg,image/png,image/webp" onChange={event => {
       const file = event.target.files?.[0]
       if (file) { setCameraOpen(false); setCameraError(''); choose(file) }
-    }} /><small>{t('photoHelp')}</small></label>
-    {!cameraOpen && <button className="secondary" type="button" disabled={capturing} onClick={() => { setCameraError(''); setCameraOpen(true) }}>{t('openCamera')}</button>}
+    }} /><small>{t(selfie ? 'selfiePhotoHelp' : 'photoHelp')}</small></label>
+    {!cameraOpen && <button className="secondary" type="button" disabled={capturing || disabled} onClick={() => { setCameraError(''); setCameraOpen(true) }}>{t('openCamera')}</button>}
     {cameraOpen && <div className="camera">
       <video ref={videoRef} autoPlay muted playsInline onPlaying={() => setCameraReady(true)} aria-label={t('cameraPreview')} />
       <div className="actions"><button className="primary" type="button" disabled={!cameraReady || capturing} onClick={capture}>{t('takePhoto')}</button><button className="secondary" type="button" disabled={capturing} onClick={() => setCameraOpen(false)}>{t('closeCamera')}</button></div>

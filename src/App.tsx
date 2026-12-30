@@ -178,7 +178,7 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
     {error && <div className="banner error" role="alert">{t('error')}: {error}<button onClick={() => setError('')} aria-label={t('close')}>×</button></div>}
     {notice && <div className="banner" role="status">{notice}<button onClick={() => setNotice('')} aria-label={t('close')}>×</button></div>}
     <div hidden={tab !== 'weather'}><Weather t={t} language={language} /></div>
-    {visitedColorSeason && <div hidden={tab !== 'colorSeason'}><ColorSeason client={client!} userId={userId} t={t} /></div>}
+    {visitedColorSeason && <div hidden={tab !== 'colorSeason'}><ColorSeason client={client!} userId={userId} t={t} visible={tab === 'colorSeason'} /></div>}
     {tab === 'wardrobe' && <>
       <div className="section-heading"><div><p className="eyebrow">01 / ALEVA</p><h1>{t('pieces')}</h1><p>{t('wardrobeIntro')}</p></div><button className="primary" onClick={() => setEditing('new')}>+ {t('addGarment')}</button></div>
       <div className="filters">

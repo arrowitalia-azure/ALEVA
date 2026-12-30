@@ -24,4 +24,10 @@ describe('camera lifecycle', () => {
     const devices = { getUserMedia: vi.fn().mockRejectedValue(new Error('denied')) }
     await expect(requestCamera(devices, () => true)).rejects.toThrow('denied')
   })
+
+  it('requests the front camera for a selfie', async () => {
+    const devices = { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [] }) }
+    await requestCamera(devices, () => true, 'user')
+    expect(devices.getUserMedia).toHaveBeenCalledWith({ video: { facingMode: { ideal: 'user' } }, audio: false })
+  })
 })

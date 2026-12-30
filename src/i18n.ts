@@ -41,7 +41,7 @@ const it = {
   weatherError: 'Impossibile caricare il meteo. Controlla la connessione e riprova.', weatherCurrent: 'Meteo attuale', weatherObserved: 'Aggiornato',
   weatherForecast: 'Previsioni giornaliere', weatherRainChance: 'Probabilità di precipitazioni', weatherSource: 'Dati e previsioni: Open-Meteo.',
   weatherClear: 'Sereno', weatherCloudy: 'Nuvoloso', weatherFog: 'Nebbia', weatherRain: 'Pioggia', weatherSnow: 'Neve', weatherShowers: 'Rovesci', weatherStorm: 'Temporale', weatherUnknown: 'Condizione non disponibile',
-  colorSeason: 'Armocromia', colorSeasonIntro: 'Scegli tu una stagione: non viene effettuata alcuna analisi. Colori e abbinamenti sono esempi orientativi e personali, non regole: indossa ciò che preferisci.',
+  colorSeason: 'Armocromia', colorSeasonIntro: 'La scelta della stagione è sempre tua. Colori e abbinamenti sono esempi orientativi e personali, non regole: indossa ciò che preferisci.',
   colorSeasonPrivacy: 'La scelta salvata è associata al tuo profilo privato. Puoi cambiarla o rimuoverla in qualsiasi momento.',
   colorSeasonChoose: 'La tua scelta manuale', colorSeasonNone: 'Nessuna stagione selezionata', colorSeasonEmpty: 'Seleziona una stagione per vedere alcuni esempi di palette.',
   colorSeasonUnsaved: 'Modifica non ancora salvata.', colorSeasonLoadError: 'Impossibile caricare la scelta. Riprova; se il problema persiste, contatta l’amministratore.',
@@ -51,6 +51,15 @@ const it = {
   dustyRose: 'Rosa polvere', lavender: 'Lavanda', slateBlue: 'Blu ardesia', coolGray: 'Grigio freddo', plum: 'Prugna', softWhite: 'Bianco morbido',
   terracotta: 'Terracotta', olive: 'Verde oliva', mustard: 'Senape', cream: 'Crema', teal: 'Petrolio', brown: 'Marrone',
   cobalt: 'Blu cobalto', fuchsia: 'Fucsia', emerald: 'Verde smeraldo', white: 'Bianco', black: 'Nero', burgundy: 'Borgogna',
+  selfieTitle: 'Suggerimento da selfie', selfieDisabled: 'Suggerimento AI non disponibile: servizio non attivato. La scelta manuale resta disponibile.',
+  selfieIntro: 'Facoltativo: scegli o scatta un selfie con luce naturale, senza filtri. La luce può alterare i colori; il suggerimento è incerto e non è una consulenza professionale.',
+  selfiePrivacy: 'Solo con il tuo consenso il selfie viene elaborato dalla funzione Supabase e inviato a Microsoft Azure OpenAI. ALEVA non lo salva nel database o nello Storage. Microsoft può conservare e verificare contenuti segnalati per monitorare gli abusi, anche con revisione umana. Regione e trattamento dipendono dalla configurazione del servizio.',
+  selfiePrivacyLink: 'Informativa Microsoft su dati e privacy', selfiePhoto: 'Scegli un selfie', selfiePhotoHelp: 'JPEG, PNG o WebP fino a 5 MB. La foto viene ridimensionata e convertita in JPEG prima dell’invio.',
+  selfieRemove: 'Rimuovi selfie', selfieConsent: 'Acconsento all’invio del selfie a Microsoft Azure OpenAI tramite Supabase per ricevere un suggerimento.',
+  selfieAnalyze: 'Invia e chiedi il suggerimento', selfieAnalyzing: 'Analisi in corso…', selfieInvalid: 'Impossibile elaborare questa immagine. Scegli un JPEG, PNG o WebP fino a 5 MB.',
+  selfieLimit: 'Limite di richieste raggiunto. Riprova dopo il ripristino giornaliero UTC.', selfieError: 'Servizio non disponibile o richiesta non riuscita. Riprova più tardi.',
+  selfieUncertain: 'Non ci sono elementi sufficienti per un suggerimento affidabile. Prova con luce naturale o scegli manualmente.',
+  selfieSuggestion: 'Suggerimento indicativo', selfieReview: 'Può essere errato: non è stato salvato.', selfieUseSuggestion: 'Usa questa proposta',
 } as const
 
 type Key = keyof typeof it
@@ -97,7 +106,7 @@ const en: Record<Key, string> = {
   weatherError: 'Could not load the weather. Check your connection and try again.', weatherCurrent: 'Current weather', weatherObserved: 'Updated',
   weatherForecast: 'Daily forecast', weatherRainChance: 'Precipitation probability', weatherSource: 'Weather and forecasts: Open-Meteo.',
   weatherClear: 'Clear', weatherCloudy: 'Cloudy', weatherFog: 'Fog', weatherRain: 'Rain', weatherSnow: 'Snow', weatherShowers: 'Showers', weatherStorm: 'Thunderstorm', weatherUnknown: 'Condition unavailable',
-  colorSeason: 'Color palette', colorSeasonIntro: 'Choose a season yourself: no analysis is performed. Colors and combinations are personal, illustrative suggestions, not rules: wear what you like.',
+  colorSeason: 'Color palette', colorSeasonIntro: 'The season is always your choice. Colors and combinations are personal, illustrative suggestions, not rules: wear what you like.',
   colorSeasonPrivacy: 'Your saved choice is associated with your private profile. You can change or remove it at any time.',
   colorSeasonChoose: 'Your manual choice', colorSeasonNone: 'No season selected', colorSeasonEmpty: 'Choose a season to see some example palettes.',
   colorSeasonUnsaved: 'Changes not yet saved.', colorSeasonLoadError: 'Could not load your choice. Retry; if the problem persists, contact the administrator.',
@@ -107,6 +116,15 @@ const en: Record<Key, string> = {
   dustyRose: 'Dusty rose', lavender: 'Lavender', slateBlue: 'Slate blue', coolGray: 'Cool gray', plum: 'Plum', softWhite: 'Soft white',
   terracotta: 'Terracotta', olive: 'Olive', mustard: 'Mustard', cream: 'Cream', teal: 'Teal', brown: 'Brown',
   cobalt: 'Cobalt blue', fuchsia: 'Fuchsia', emerald: 'Emerald', white: 'White', black: 'Black', burgundy: 'Burgundy',
+  selfieTitle: 'Selfie suggestion', selfieDisabled: 'AI suggestion unavailable: the service is not enabled. You can still choose manually.',
+  selfieIntro: 'Optional: choose or take a selfie in natural light without filters. Light can alter colors; the suggestion is uncertain and is not professional advice.',
+  selfiePrivacy: 'Only with your consent, your selfie is processed by a Supabase function and sent to Microsoft Azure OpenAI. ALEVA does not save it in the database or Storage. Microsoft may retain and review flagged content for abuse monitoring, including human review. Processing and region depend on service configuration.',
+  selfiePrivacyLink: 'Microsoft data and privacy policy', selfiePhoto: 'Choose a selfie', selfiePhotoHelp: 'JPEG, PNG or WebP up to 5 MB. The photo is resized and converted to JPEG before sending.',
+  selfieRemove: 'Remove selfie', selfieConsent: 'I consent to sending my selfie to Microsoft Azure OpenAI through Supabase for a suggestion.',
+  selfieAnalyze: 'Send and request suggestion', selfieAnalyzing: 'Analyzing…', selfieInvalid: 'Could not process this image. Choose a JPEG, PNG or WebP up to 5 MB.',
+  selfieLimit: 'Request limit reached. Try again after the daily UTC reset.', selfieError: 'Service unavailable or request failed. Try again later.',
+  selfieUncertain: 'There is not enough evidence for a reliable suggestion. Try natural light or choose manually.',
+  selfieSuggestion: 'Indicative suggestion', selfieReview: 'It may be wrong and has not been saved.', selfieUseSuggestion: 'Use this suggestion',
 }
 
 export type Language = 'it' | 'en'

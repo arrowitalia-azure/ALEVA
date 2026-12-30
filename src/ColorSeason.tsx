@@ -2,8 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Translator } from './i18n'
 import { colors, isSeason, loadSeason, palettes, saveSeason, seasons, type Color, type Season } from './lib/colorSeason'
+import { SelfieSeason } from './SelfieSeason'
 
-export function ColorSeason({ client, userId, t }: { client: SupabaseClient; userId: string; t: Translator }) {
+export function ColorSeason({ client, userId, t, visible }: { client: SupabaseClient; userId: string; t: Translator; visible: boolean }) {
   const [selected, setSelected] = useState<Season | null>(null)
   const [saved, setSaved] = useState<Season | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'loadError' | 'saving'>('loading')
@@ -37,6 +38,7 @@ export function ColorSeason({ client, userId, t }: { client: SupabaseClient; use
     {state === 'loading' && <p role="status">{t('loading')}</p>}
     {state === 'loadError' && <div role="alert" className="error"><p>{t('colorSeasonLoadError')}</p><button className="secondary" onClick={() => setRetry(value => value + 1)}>{t('retry')}</button></div>}
     {(state === 'ready' || state === 'saving') && <>
+      {visible && <SelfieSeason client={client} t={t} onSuggestion={season => { setSelected(season); setNotice(false); setSaveError(false) }} />}
       <form className="color-season-form" onSubmit={e => void submit(e)}>
         <label>{t('colorSeasonChoose')}<select value={selected ?? ''} disabled={state === 'saving'} onChange={e => { setSelected(isSeason(e.target.value) ? e.target.value : null); setNotice(false); setSaveError(false) }}>
           <option value="">{t('colorSeasonNone')}</option>
