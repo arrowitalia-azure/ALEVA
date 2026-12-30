@@ -60,6 +60,12 @@ const it = {
   selfieLimit: 'Limite di richieste raggiunto. Riprova dopo il ripristino giornaliero UTC.', selfieError: 'Servizio non disponibile o richiesta non riuscita. Riprova più tardi.',
   selfieUncertain: 'Non ci sono elementi sufficienti per un suggerimento affidabile. Prova con luce naturale o scegli manualmente.',
   selfieSuggestion: 'Suggerimento indicativo', selfieReview: 'Può essere errato: non è stato salvato.', selfieUseSuggestion: 'Usa questa proposta',
+  wardrobe3d: 'Armadio 3D', wardrobe3dIntro: 'Apri il tuo armadio virtuale: i capi e le scarpe sono mostrati con le foto che hai salvato, non come modelli 3D.',
+  wardrobe3dOpen: 'Apri le ante', wardrobe3dClose: 'Chiudi le ante', wardrobe3dMove: 'Trascina per ruotare; usa due dita o la rotellina per avvicinare.',
+  wardrobe3dUnavailable: 'La vista 3D non è disponibile su questo dispositivo. Puoi usare l’elenco qui sotto.',
+  wardrobe3dLoadError: 'Impossibile caricare l’armadio 3D. Riprova o usa la scheda Armadio.',
+  wardrobe3dImageError: 'Non è stato possibile caricare una o più foto nella vista 3D. Riprova più tardi.',
+  wardrobe3dPrevious: 'Precedenti', wardrobe3dNext: 'Successivi', wardrobe3dPage: 'Pagina', wardrobe3dListHelp: 'Seleziona un capo nell’elenco per vedere i dettagli.',
 } as const
 
 type Key = keyof typeof it
@@ -125,6 +131,12 @@ const en: Record<Key, string> = {
   selfieLimit: 'Request limit reached. Try again after the daily UTC reset.', selfieError: 'Service unavailable or request failed. Try again later.',
   selfieUncertain: 'There is not enough evidence for a reliable suggestion. Try natural light or choose manually.',
   selfieSuggestion: 'Indicative suggestion', selfieReview: 'It may be wrong and has not been saved.', selfieUseSuggestion: 'Use this suggestion',
+  wardrobe3d: '3D wardrobe', wardrobe3dIntro: 'Open your virtual wardrobe: garments and shoes use your saved photos, not 3D models.',
+  wardrobe3dOpen: 'Open doors', wardrobe3dClose: 'Close doors', wardrobe3dMove: 'Drag to rotate; pinch or use the wheel to zoom.',
+  wardrobe3dUnavailable: 'The 3D view is unavailable on this device. You can use the list below.',
+  wardrobe3dLoadError: 'Could not load the 3D wardrobe. Try again or use the Wardrobe tab.',
+  wardrobe3dImageError: 'One or more photos could not be loaded in the 3D view. Try again later.',
+  wardrobe3dPrevious: 'Previous', wardrobe3dNext: 'Next', wardrobe3dPage: 'Page', wardrobe3dListHelp: 'Select an item from the list to see its details.',
 }
 
 export type Language = 'it' | 'en'

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { deleteGarment, loadData, saveGarment, signedImages, type GarmentInput } from './lib/api'
@@ -10,7 +10,14 @@ import { translate, type Language, type Translator } from './i18n'
 import type { Category, Garment, GarmentStatus, Outfit } from './types'
 
 const client = supabase
+const Wardrobe3D = lazy(() => import('./Wardrobe3D').then(module => ({ default: module.Wardrobe3D })))
 const errorText = (error: unknown) => error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String(error.message) : String(error)
+
+class Wardrobe3DBoundary extends Component<{ children: ReactNode; fallback: string }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? <p role="alert" className="error">{this.props.fallback}</p> : this.props.children }
+}
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(() => localStorage.getItem('aleva-language') === 'en' ? 'en' : 'it')
@@ -98,7 +105,7 @@ function PrivateApp({ session, t, language }: { session: Session; t: Translator;
 }
 
 function Workspace({ session, t, language }: { session: Session; t: Translator; language: Language }) {
-  const [tab, setTab] = useState<'wardrobe' | 'outfits' | 'settings' | 'weather' | 'colorSeason'>('wardrobe')
+  const [tab, setTab] = useState<'wardrobe' | 'outfits' | 'settings' | 'weather' | 'colorSeason' | 'wardrobe3d'>('wardrobe')
   const [visitedColorSeason, setVisitedColorSeason] = useState(false)
   const [categories, setCategories] = useState<Category[]>([])
   const [garments, setGarments] = useState<Garment[]>([])
@@ -173,12 +180,13 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
   if (loading) return <main className="auth">{t('loading')}</main>
   return <main className="workspace" id="home">
     <nav className="tabs" aria-label="ALEVA">
-      {(['wardrobe', 'outfits', 'settings', 'weather', 'colorSeason'] as const).map(item => <button key={item} className={tab === item ? 'active' : ''} onClick={() => { setTab(item); if (item === 'colorSeason') setVisitedColorSeason(true) }} aria-current={tab === item ? 'page' : undefined}>{t(item)}</button>)}
+      {(['wardrobe', 'outfits', 'settings', 'weather', 'colorSeason', 'wardrobe3d'] as const).map(item => <button key={item} className={tab === item ? 'active' : ''} onClick={() => { setTab(item); if (item === 'colorSeason') setVisitedColorSeason(true) }} aria-current={tab === item ? 'page' : undefined}>{t(item)}</button>)}
     </nav>
     {error && <div className="banner error" role="alert">{t('error')}: {error}<button onClick={() => setError('')} aria-label={t('close')}>×</button></div>}
     {notice && <div className="banner" role="status">{notice}<button onClick={() => setNotice('')} aria-label={t('close')}>×</button></div>}
     <div hidden={tab !== 'weather'}><Weather t={t} language={language} /></div>
     {visitedColorSeason && <div hidden={tab !== 'colorSeason'}><ColorSeason client={client!} userId={userId} t={t} visible={tab === 'colorSeason'} /></div>}
+    {tab === 'wardrobe3d' && <Wardrobe3DBoundary fallback={t('wardrobe3dLoadError')}><Suspense fallback={<p role="status">{t('loading')}</p>}><Wardrobe3D garments={garments} urls={urls} t={t} onDetails={setDetail} /></Suspense></Wardrobe3DBoundary>}
     {tab === 'wardrobe' && <>
       <div className="section-heading"><div><p className="eyebrow">01 / ALEVA</p><h1>{t('pieces')}</h1><p>{t('wardrobeIntro')}</p></div><button className="primary" onClick={() => setEditing('new')}>+ {t('addGarment')}</button></div>
       <div className="filters">
