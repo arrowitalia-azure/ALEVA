@@ -8,6 +8,8 @@ import { PhotoPicker } from './PhotoPicker'
 import { Weather } from './Weather'
 import { ColorSeason } from './ColorSeason'
 import { GarmentAnalysis } from './GarmentAnalysis'
+import { OutfitSuggestions } from './OutfitSuggestions'
+import { weatherMaxAge, type WeatherSnapshot } from './lib/outfitSuggestions'
 import { translate, type Language, type Translator } from './i18n'
 import type { Category, Garment, GarmentStatus, Outfit } from './types'
 
@@ -109,6 +111,7 @@ function PrivateApp({ session, t, language }: { session: Session; t: Translator;
 function Workspace({ session, t, language }: { session: Session; t: Translator; language: Language }) {
   const [tab, setTab] = useState<'wardrobe' | 'outfits' | 'settings' | 'weather' | 'colorSeason' | 'wardrobe3d'>('wardrobe')
   const [visitedColorSeason, setVisitedColorSeason] = useState(false)
+  const [outfitWeather, setOutfitWeather] = useState<WeatherSnapshot | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [garments, setGarments] = useState<Garment[]>([])
   const [outfits, setOutfits] = useState<Outfit[]>([])
@@ -148,6 +151,13 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
     const timer = window.setInterval(load, 45 * 60 * 1000)
     return () => { active = false; window.clearInterval(timer) }
   }, [garments, t])
+  useEffect(() => {
+    if (!outfitWeather) return
+    const remaining = outfitWeather.receivedAt + weatherMaxAge - Date.now()
+    if (remaining <= 0) { setOutfitWeather(null); return }
+    const timer = window.setTimeout(() => setOutfitWeather(null), remaining)
+    return () => window.clearTimeout(timer)
+  }, [outfitWeather])
 
   async function run(action: () => Promise<void>, success = true) {
     setBusy(true); setError(''); setNotice('')
@@ -186,7 +196,7 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
     </nav>
     {error && <div className="banner error" role="alert">{t('error')}: {error}<button onClick={() => setError('')} aria-label={t('close')}>×</button></div>}
     {notice && <div className="banner" role="status">{notice}<button onClick={() => setNotice('')} aria-label={t('close')}>×</button></div>}
-    <div hidden={tab !== 'weather'}><Weather t={t} language={language} /></div>
+    <div hidden={tab !== 'weather'}><Weather t={t} language={language} onForecastChange={setOutfitWeather} /></div>
     {visitedColorSeason && <div hidden={tab !== 'colorSeason'}><ColorSeason client={client!} userId={userId} t={t} visible={tab === 'colorSeason'} /></div>}
     {tab === 'wardrobe3d' && <Wardrobe3DBoundary fallback={t('wardrobe3dLoadError')}><Suspense fallback={<p role="status">{t('loading')}</p>}><Wardrobe3D garments={garments} urls={urls} t={t} onDetails={setDetail} /></Suspense></Wardrobe3DBoundary>}
     {tab === 'wardrobe' && <>
@@ -206,6 +216,10 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
       </section>
     </>}
     {tab === 'outfits' && <section><div className="section-heading"><div><p className="eyebrow">02 / ALEVA</p><h1>{t('build')}</h1><p>{t('buildIntro')}</p></div></div>
+      <OutfitSuggestions client={client!} userId={userId} garments={garments} categories={categories} urls={urls} weather={outfitWeather} t={t} onUse={ids => {
+        if (selected.length && !window.confirm(t('outfitReplaceSelection'))) return
+        setSelected(ids)
+      }} />
       <div className="builder"><div className="builder-pieces">{garments.map(g => <button className={`pick ${selected.includes(g.id) ? 'picked' : ''}`} key={g.id} onClick={() => setSelected(selected.includes(g.id) ? selected.filter(id => id !== g.id) : [...selected, g.id])} aria-pressed={selected.includes(g.id)}><GarmentImage url={image(g)} alt="" noPhoto={t('noPhoto')} /><span>{garmentName(g)}</span></button>)}{!garments.length && <p>{t('noPieces')}</p>}</div>
         <div className="canvas"><p className="eyebrow">{selected.length} {t('selected')}</p><div className="canvas-items">{selectedGarments.map((g, index) => <div className="canvas-item" key={g.id}><GarmentImage url={image(g)} alt={garmentName(g)} noPhoto={t('noPhoto')} /><span>{garmentName(g)}</span><div><button onClick={() => move(index, -1)} aria-label={`${t('moveUp')}: ${garmentName(g)}`} disabled={index === 0}>↑</button><button onClick={() => move(index, 1)} aria-label={`${t('moveDown')}: ${garmentName(g)}`} disabled={index === selectedGarments.length - 1}>↓</button></div></div>)}</div>
           <form onSubmit={e => { e.preventDefault(); if (!selected.length) { setError(t('choosePieces')); return } void run(async () => { const result = await client!.rpc('aleva_create_outfit', { outfit_name: outfitName.trim(), garment_ids: selected }); if (result.error) throw result.error; setSelected([]); setOutfitName('') }) }}><label>{t('outfitName')}<input value={outfitName} onChange={e => setOutfitName(e.target.value)} maxLength={120} required /></label><button className="primary" disabled={busy || !selected.length}>{t('saveOutfit')}</button></form><p className="muted">{t('builderNote')}</p>

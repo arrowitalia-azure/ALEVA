@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { fetchForecast, searchPlaces, weatherKind, type Forecast, type Place } from './lib/weather'
+import type { WeatherSnapshot } from './lib/outfitSuggestions'
 import type { Language, Translator } from './i18n'
 
-export function Weather({ t, language }: { t: Translator; language: Language }) {
+export function Weather({ t, language, onForecastChange }: { t: Translator; language: Language; onForecastChange: (weather: WeatherSnapshot | null) => void }) {
   const [query, setQuery] = useState('')
   const [places, setPlaces] = useState<Place[] | null>(null)
   const [searchState, setSearchState] = useState<'idle' | 'loading' | 'error'>('idle')
@@ -33,10 +34,10 @@ export function Weather({ t, language }: { t: Translator; language: Language }) 
   async function load(place: Place, id: number) {
     const controller = new AbortController()
     weatherController.current = controller
-    setLocation(place); setForecast(null); setWeatherState('loading')
+    setLocation(place); setForecast(null); onForecastChange(null); setWeatherState('loading')
     try {
       const result = await fetchForecast(place.latitude, place.longitude, controller.signal)
-      if (!controller.signal.aborted && id === requestId.current) { setForecast(result); setWeatherState('idle') }
+      if (!controller.signal.aborted && id === requestId.current) { setForecast(result); onForecastChange({ forecast: result, receivedAt: Date.now(), label: place.name ? `${place.name}${place.detail ? ` — ${place.detail}` : ''}` : '' }); setWeatherState('idle') }
     } catch {
       if (!controller.signal.aborted && id === requestId.current) setWeatherState('error')
     }
@@ -54,7 +55,7 @@ export function Weather({ t, language }: { t: Translator; language: Language }) 
     searchController.current?.abort(); setSearchState('idle')
     weatherController.current?.abort()
     const id = ++requestId.current
-    setForecast(null); setLocation(null); setPlaces(null)
+    setForecast(null); onForecastChange(null); setLocation(null); setPlaces(null)
     if (!navigator.geolocation || !window.isSecureContext) { setWeatherState('unavailable'); return }
     setWeatherState('locating')
     navigator.geolocation.getCurrentPosition(
