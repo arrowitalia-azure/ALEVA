@@ -20,6 +20,7 @@ jobs:
       VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       VITE_SELFIE_AI_ENABLED: ${{ vars.VITE_SELFIE_AI_ENABLED }}
       VITE_GARMENT_AI_ENABLED: ${{ vars.VITE_GARMENT_AI_ENABLED }}
+      VITE_STYLIST_ENABLED: ${{ vars.VITE_STYLIST_ENABLED }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

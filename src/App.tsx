@@ -9,6 +9,8 @@ import { Weather } from './Weather'
 import { ColorSeason } from './ColorSeason'
 import { GarmentAnalysis } from './GarmentAnalysis'
 import { OutfitSuggestions } from './OutfitSuggestions'
+import { OutfitStylist } from './OutfitStylist'
+import { verifyAvailable } from './lib/stylist'
 import { weatherMaxAge, type WeatherSnapshot } from './lib/outfitSuggestions'
 import { translate, type Language, type Translator } from './i18n'
 import type { Category, Garment, GarmentStatus, Outfit } from './types'
@@ -111,6 +113,7 @@ function PrivateApp({ session, t, language }: { session: Session; t: Translator;
 function Workspace({ session, t, language }: { session: Session; t: Translator; language: Language }) {
   const [tab, setTab] = useState<'wardrobe' | 'outfits' | 'settings' | 'weather' | 'colorSeason' | 'wardrobe3d'>('wardrobe')
   const [visitedColorSeason, setVisitedColorSeason] = useState(false)
+  const [visitedOutfits, setVisitedOutfits] = useState(false)
   const [outfitWeather, setOutfitWeather] = useState<WeatherSnapshot | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [garments, setGarments] = useState<Garment[]>([])
@@ -127,6 +130,7 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
   const [editing, setEditing] = useState<Garment | 'new' | null>(null)
   const [detail, setDetail] = useState<Garment | null>(null)
   const [selected, setSelected] = useState<string[]>([])
+  const [stylistSelection, setStylistSelection] = useState(false)
   const [outfitName, setOutfitName] = useState('')
   const userId = session.user.id
 
@@ -192,7 +196,7 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
   if (loading) return <main className="auth">{t('loading')}</main>
   return <main className="workspace" id="home">
     <nav className="tabs" aria-label="ALEVA">
-      {(['wardrobe', 'outfits', 'settings', 'weather', 'colorSeason', 'wardrobe3d'] as const).map(item => <button key={item} className={tab === item ? 'active' : ''} onClick={() => { setTab(item); if (item === 'colorSeason') setVisitedColorSeason(true) }} aria-current={tab === item ? 'page' : undefined}>{t(item)}</button>)}
+      {(['wardrobe', 'outfits', 'settings', 'weather', 'colorSeason', 'wardrobe3d'] as const).map(item => <button key={item} className={tab === item ? 'active' : ''} onClick={() => { setTab(item); if (item === 'colorSeason') setVisitedColorSeason(true); if (item === 'outfits') setVisitedOutfits(true) }} aria-current={tab === item ? 'page' : undefined}>{t(item)}</button>)}
     </nav>
     {error && <div className="banner error" role="alert">{t('error')}: {error}<button onClick={() => setError('')} aria-label={t('close')}>×</button></div>}
     {notice && <div className="banner" role="status">{notice}<button onClick={() => setNotice('')} aria-label={t('close')}>×</button></div>}
@@ -215,14 +219,20 @@ function Workspace({ session, t, language }: { session: Session; t: Translator; 
         <div className="category-list">{categories.map(c => <div key={c.id}><span>{c.name}</span><button className="text-button" onClick={() => void categoryAction('rename', c)}>{t('rename')}</button><button className="text-button" onClick={() => void categoryAction('delete', c)}>{t('delete')}</button></div>)}</div>
       </section>
     </>}
-    {tab === 'outfits' && <section><div className="section-heading"><div><p className="eyebrow">02 / ALEVA</p><h1>{t('build')}</h1><p>{t('buildIntro')}</p></div></div>
-      <OutfitSuggestions client={client!} userId={userId} garments={garments} categories={categories} urls={urls} weather={outfitWeather} t={t} onUse={ids => {
-        if (selected.length && !window.confirm(t('outfitReplaceSelection'))) return
-        setSelected(ids)
+    {visitedOutfits && <section hidden={tab !== 'outfits'}><div className="section-heading"><div><p className="eyebrow">02 / ALEVA</p><h1>{t('build')}</h1><p>{t('buildIntro')}</p></div></div>
+      <OutfitStylist client={client!} userId={userId} garments={garments} weather={outfitWeather} language={language} t={t} onUse={async ids => {
+        if (selected.length && !window.confirm(t('outfitReplaceSelection'))) return false
+        if (!await verifyAvailable(client!, userId, ids)) throw new Error(t('stylistChanged'))
+        await refresh()
+        setSelected(ids); setStylistSelection(true); return true
       }} />
+      {tab === 'outfits' && <OutfitSuggestions client={client!} userId={userId} garments={garments} categories={categories} urls={urls} weather={outfitWeather} t={t} onUse={ids => {
+        if (selected.length && !window.confirm(t('outfitReplaceSelection'))) return
+        setSelected(ids); setStylistSelection(false)
+      }} />}
       <div className="builder"><div className="builder-pieces">{garments.map(g => <button className={`pick ${selected.includes(g.id) ? 'picked' : ''}`} key={g.id} onClick={() => setSelected(selected.includes(g.id) ? selected.filter(id => id !== g.id) : [...selected, g.id])} aria-pressed={selected.includes(g.id)}><GarmentImage url={image(g)} alt="" noPhoto={t('noPhoto')} /><span>{garmentName(g)}</span></button>)}{!garments.length && <p>{t('noPieces')}</p>}</div>
         <div className="canvas"><p className="eyebrow">{selected.length} {t('selected')}</p><div className="canvas-items">{selectedGarments.map((g, index) => <div className="canvas-item" key={g.id}><GarmentImage url={image(g)} alt={garmentName(g)} noPhoto={t('noPhoto')} /><span>{garmentName(g)}</span><div><button onClick={() => move(index, -1)} aria-label={`${t('moveUp')}: ${garmentName(g)}`} disabled={index === 0}>↑</button><button onClick={() => move(index, 1)} aria-label={`${t('moveDown')}: ${garmentName(g)}`} disabled={index === selectedGarments.length - 1}>↓</button></div></div>)}</div>
-          <form onSubmit={e => { e.preventDefault(); if (!selected.length) { setError(t('choosePieces')); return } void run(async () => { const result = await client!.rpc('aleva_create_outfit', { outfit_name: outfitName.trim(), garment_ids: selected }); if (result.error) throw result.error; setSelected([]); setOutfitName('') }) }}><label>{t('outfitName')}<input value={outfitName} onChange={e => setOutfitName(e.target.value)} maxLength={120} required /></label><button className="primary" disabled={busy || !selected.length}>{t('saveOutfit')}</button></form><p className="muted">{t('builderNote')}</p>
+          <form onSubmit={e => { e.preventDefault(); if (!selected.length) { setError(t('choosePieces')); return } void run(async () => { if (stylistSelection && !await verifyAvailable(client!, userId, selected)) throw new Error(t('stylistChanged')); const result = await client!.rpc(stylistSelection ? 'aleva_create_stylist_outfit' : 'aleva_create_outfit', { outfit_name: outfitName.trim(), garment_ids: selected }); if (result.error) throw result.error; setSelected([]); setStylistSelection(false); setOutfitName('') }) }}><label>{t('outfitName')}<input value={outfitName} onChange={e => setOutfitName(e.target.value)} maxLength={120} required /></label><button className="primary" disabled={busy || !selected.length}>{t('saveOutfit')}</button></form><p className="muted">{t('builderNote')}</p>
         </div></div>
       <h2>{t('savedOutfits')}</h2><div className="outfit-list">{outfits.map(o => <article className="outfit-card" key={o.id}><div className="outfit-images">{[...o.outfit_items].sort((a, b) => a.position - b.position).map(item => { const g = garments.find(piece => piece.id === item.garment_id); return g ? <GarmentImage key={item.garment_id} url={image(g)} alt={garmentName(g)} noPhoto={t('noPhoto')} /> : <span key={item.garment_id}>{t('missingGarment')}</span> })}</div><div className="card-content"><h3>{o.name}</h3><button className="text-button" disabled={busy} onClick={() => { if (window.confirm(t('confirmOutfit'))) void run(async () => { const result = await client!.from('aleva_outfits').delete().eq('id', o.id); if (result.error) throw result.error }) }}>{t('delete')}</button></div></article>)}</div>{!outfits.length && <p className="empty">{t('emptyOutfits')}</p>}
     </section>}
