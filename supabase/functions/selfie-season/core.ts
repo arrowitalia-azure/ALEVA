@@ -37,7 +37,7 @@ function validJpeg(bytes: Uint8Array): boolean {
   return false
 }
 
-async function readImage(request: Request): Promise<Uint8Array | null> {
+export async function readImage(request: Request): Promise<Uint8Array | null> {
   if (!request.body) return null
   const reader = request.body.getReader()
   const chunks: Uint8Array[] = []

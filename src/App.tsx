@@ -1,11 +1,13 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { deleteGarment, loadData, saveGarment, signedImages, type GarmentInput } from './lib/api'
 import { filterGarments } from './lib/wardrobe'
+import { mergeGarmentSuggestion } from './lib/garmentAnalysis'
 import { PhotoPicker } from './PhotoPicker'
 import { Weather } from './Weather'
 import { ColorSeason } from './ColorSeason'
+import { GarmentAnalysis } from './GarmentAnalysis'
 import { translate, type Language, type Translator } from './i18n'
 import type { Category, Garment, GarmentStatus, Outfit } from './types'
 
@@ -227,6 +229,16 @@ function GarmentForm({ item, categories, t, busy, error, onClose, onSave }: {
   const [photo, setPhoto] = useState<File | null>(null)
   const [dontRemember, setDontRemember] = useState(item?.wear_count == null)
   const [formError, setFormError] = useState('')
+  const categoryRef = useRef<HTMLSelectElement>(null)
+  const colorRef = useRef<HTMLInputElement>(null)
+  function applySuggestion(category: string, color: string) {
+    if (!categoryRef.current || !colorRef.current) return false
+    const current = { category: categoryRef.current.value, color: colorRef.current.value }
+    const next = mergeGarmentSuggestion(current, { category, color }, categories.map(item => item.id))
+    categoryRef.current.value = next.category
+    colorRef.current.value = next.color
+    return current.category !== next.category || current.color !== next.color
+  }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
@@ -243,15 +255,16 @@ function GarmentForm({ item, categories, t, busy, error, onClose, onSave }: {
   return <div className="modal-backdrop" onClick={onClose}><section className="modal" role="dialog" aria-modal="true" aria-label={item ? t('editGarment') : t('addGarment')} onClick={e => e.stopPropagation()}><button className="close" onClick={onClose} aria-label={t('close')}>×</button><p className="eyebrow">ALEVA / {t('wardrobe')}</p><h2>{item ? t('editGarment') : t('addGarment')}</h2>
     <form className="form-grid" onSubmit={submit}>
       <label>{t('name')}<input name="name" defaultValue={item?.name ?? ''} maxLength={120} /></label>
-      <label>{t('category')}<select name="category" defaultValue={item?.category_id ?? ''}><option value="">{t('noCategory')}</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <label>{t('category')}<select ref={categoryRef} name="category" defaultValue={item?.category_id ?? ''}><option value="">{t('noCategory')}</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label>{t('brand')}<input name="brand" defaultValue={item?.brand} maxLength={120} /></label>
-      <label>{t('color')}<input name="color" defaultValue={item?.color} maxLength={80} /></label>
+      <label>{t('color')}<input ref={colorRef} name="color" defaultValue={item?.color} maxLength={80} /></label>
       <label>{t('size')}<input name="size" defaultValue={item?.size} maxLength={80} /></label>
       <label>{t('status')}<select name="status" defaultValue={item?.status ?? 'available'}>{(['available', 'laundry', 'archived'] as const).map(s => <option key={s} value={s}>{t(s)}</option>)}</select></label>
       <label>{t('price')}<input name="price" type="number" step="0.01" min="0" max="9999999999.99" defaultValue={item?.price ?? ''} /></label>
       <div className="wear-field"><label>{t('wearCount')}<input name="wear_count" type="number" min="0" max="2147483647" step="1" defaultValue={item?.wear_count ?? ''} disabled={dontRemember} required={!dontRemember} /></label><label className="checkbox-row"><input type="checkbox" checked={dontRemember} onChange={event => setDontRemember(event.target.checked)} />{t('dontRemember')}</label></div>
       <label className="full">{t('notes')}<textarea name="notes" defaultValue={item?.notes} maxLength={2000} /></label>
       <PhotoPicker t={t} onChange={setPhoto} />
+      <GarmentAnalysis client={client!} photo={photo} categories={categories} t={t} onApply={applySuggestion} />
       {(formError || error) && <p className="error full" role="alert">{formError || `${t('error')}: ${error}`}</p>}
       <div className="actions full"><button className="primary" disabled={busy}>{busy ? t('saving') : t('save')}</button><button className="secondary" type="button" onClick={onClose}>{t('cancel')}</button></div>
     </form></section></div>

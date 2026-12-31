@@ -66,6 +66,18 @@ const it = {
   wardrobe3dLoadError: 'Impossibile caricare l’armadio 3D. Riprova o usa la scheda Armadio.',
   wardrobe3dImageError: 'Non è stato possibile caricare una o più foto nella vista 3D. Riprova più tardi.',
   wardrobe3dPrevious: 'Precedenti', wardrobe3dNext: 'Successivi', wardrobe3dPage: 'Pagina', wardrobe3dListHelp: 'Seleziona un capo nell’elenco per vedere i dettagli.',
+  garmentAiTitle: 'Riconoscimento assistito', garmentAiDisabled: 'Riconoscimento AI non disponibile: servizio non attivato. Puoi compilare i campi manualmente.',
+  garmentAiIntro: 'Facoltativo: scegli prima una nuova foto del capo. Il risultato è indicativo e può essere errato; controllalo prima di usarlo.',
+  garmentAiPrivacy: 'Solo con il tuo consenso la foto ridimensionata viene elaborata da Supabase e inviata a Microsoft Azure OpenAI. ALEVA non salva la copia inviata per l’analisi; la foto originale viene salvata separatamente quando salvi il capo. La quota registra ID utente, data UTC e numero di richieste. Microsoft può conservare e verificare contenuti segnalati per monitorare gli abusi, anche con revisione umana. Regione e trattamento dipendono dalla configurazione.',
+  garmentAiConsent: 'Acconsento all’invio della foto del capo a Microsoft Azure OpenAI tramite Supabase per ricevere un suggerimento.',
+  garmentAiAnalyze: 'Invia la foto e riconosci', garmentAiResult: 'Proposta indicativa, non salvata:', garmentAiKind: 'Tipo di capo',
+  garmentAiMaterial: 'Materiale ipotizzato', garmentAiMaterialHelp: 'Il materiale non è verificabile con certezza dalla foto e non viene salvato.',
+  garmentAiCategory: 'Scegli una tua categoria da applicare', garmentAiNoCategory: 'Non applicare una categoria',
+  garmentAiApply: 'Applica ai campi vuoti', garmentAiApplied: 'Campi vuoti aggiornati. Controlla e salva il capo per confermare.',
+  garmentAiNothingApplied: 'Nessun campo vuoto da aggiornare. Le tue scelte non sono state modificate.',
+  garmentKind_top: 'Parte superiore', garmentKind_trousers: 'Pantaloni', garmentKind_skirt: 'Gonna', garmentKind_dress: 'Abito', garmentKind_outerwear: 'Capospalla', garmentKind_footwear: 'Scarpe', garmentKind_bag: 'Borsa', garmentKind_accessory: 'Accessorio', garmentKind_other: 'Altro', garmentKind_uncertain: 'Non identificato',
+  garmentColor_black: 'Nero', garmentColor_white: 'Bianco', garmentColor_gray: 'Grigio', garmentColor_blue: 'Blu', garmentColor_green: 'Verde', garmentColor_red: 'Rosso', garmentColor_pink: 'Rosa', garmentColor_purple: 'Viola', garmentColor_yellow: 'Giallo', garmentColor_orange: 'Arancione', garmentColor_brown: 'Marrone', garmentColor_beige: 'Beige', garmentColor_multicolor: 'Multicolore', garmentColor_uncertain: 'Non identificato',
+  garmentMaterial_cotton: 'Cotone', garmentMaterial_wool: 'Lana', garmentMaterial_denim: 'Denim', garmentMaterial_leather: 'Pelle', garmentMaterial_linen: 'Lino', garmentMaterial_synthetic: 'Sintetico', garmentMaterial_silk: 'Seta', garmentMaterial_uncertain: 'Non identificato',
 } as const
 
 type Key = keyof typeof it
@@ -137,6 +149,18 @@ const en: Record<Key, string> = {
   wardrobe3dLoadError: 'Could not load the 3D wardrobe. Try again or use the Wardrobe tab.',
   wardrobe3dImageError: 'One or more photos could not be loaded in the 3D view. Try again later.',
   wardrobe3dPrevious: 'Previous', wardrobe3dNext: 'Next', wardrobe3dPage: 'Page', wardrobe3dListHelp: 'Select an item from the list to see its details.',
+  garmentAiTitle: 'Assisted recognition', garmentAiDisabled: 'AI recognition unavailable: the service is not enabled. You can fill in the fields manually.',
+  garmentAiIntro: 'Optional: first choose a new photo of the item. Suggestions are indicative and may be wrong; review them before use.',
+  garmentAiPrivacy: 'Only with your consent, the resized photo is processed by Supabase and sent to Microsoft Azure OpenAI. ALEVA does not save the copy sent for analysis; the original photo is saved separately when you save the item. The quota records user ID, UTC date and request count. Microsoft may retain and review flagged content for abuse monitoring, including human review. Processing and region depend on service configuration.',
+  garmentAiConsent: 'I consent to sending the item photo to Microsoft Azure OpenAI through Supabase for a suggestion.',
+  garmentAiAnalyze: 'Send photo and recognize', garmentAiResult: 'Indicative suggestion, not saved:', garmentAiKind: 'Item type',
+  garmentAiMaterial: 'Possible material', garmentAiMaterialHelp: 'Material cannot be reliably determined from a photo and is not saved.',
+  garmentAiCategory: 'Choose one of your categories to apply', garmentAiNoCategory: 'Do not apply a category',
+  garmentAiApply: 'Apply to empty fields', garmentAiApplied: 'Empty fields updated. Review and save the item to confirm.',
+  garmentAiNothingApplied: 'No empty fields to update. Your choices were not changed.',
+  garmentKind_top: 'Top', garmentKind_trousers: 'Trousers', garmentKind_skirt: 'Skirt', garmentKind_dress: 'Dress', garmentKind_outerwear: 'Outerwear', garmentKind_footwear: 'Shoes', garmentKind_bag: 'Bag', garmentKind_accessory: 'Accessory', garmentKind_other: 'Other', garmentKind_uncertain: 'Not identified',
+  garmentColor_black: 'Black', garmentColor_white: 'White', garmentColor_gray: 'Gray', garmentColor_blue: 'Blue', garmentColor_green: 'Green', garmentColor_red: 'Red', garmentColor_pink: 'Pink', garmentColor_purple: 'Purple', garmentColor_yellow: 'Yellow', garmentColor_orange: 'Orange', garmentColor_brown: 'Brown', garmentColor_beige: 'Beige', garmentColor_multicolor: 'Multicolor', garmentColor_uncertain: 'Not identified',
+  garmentMaterial_cotton: 'Cotton', garmentMaterial_wool: 'Wool', garmentMaterial_denim: 'Denim', garmentMaterial_leather: 'Leather', garmentMaterial_linen: 'Linen', garmentMaterial_synthetic: 'Synthetic', garmentMaterial_silk: 'Silk', garmentMaterial_uncertain: 'Not identified',
 }
 
 export type Language = 'it' | 'en'

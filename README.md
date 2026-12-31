@@ -18,6 +18,8 @@ Il blocco armocromia permette di scegliere, cambiare o rimuovere manualmente una
 
 L'armadio 3D è una vista navigabile nel browser, con ante apribili e i capi e le scarpe esistenti mostrati tramite le foto originali. Le foto non diventano modelli tridimensionali. I capi sono consultabili a pagine anche dall'elenco accessibile, che rimane disponibile se WebGL non funziona; i dettagli e le modifiche usano le funzioni già esistenti. Non vengono aggiunti servizi AI né dati al database.
 
+Il riconoscimento assistito dei capi da una nuova foto è predisposto e **disattivato per impostazione predefinita**. Con consenso esplicito può proporre tipo, colore e possibile materiale; non salva automaticamente i risultati né sovrascrive i campi compilati. Il materiale è solo indicativo e non viene salvato. Privacy, quote separate e prerequisiti per una eventuale attivazione sono in [docs/configurazione.md](docs/configurazione.md).
+
 ## Schema e sicurezza
 
 `aleva_profiles` è collegato a `auth.users`; `aleva_categories`, `aleva_garments`, `aleva_outfits` e `aleva_outfit_items` hanno ciascuno `user_id`. I riferimenti compositi impediscono di associare categorie, capi o outfit appartenenti a utenti diversi. Le policy RLS richiedono **sia** `auth.uid() = user_id` **sia** la presenza dell'utente in `aleva_private.alpha_admins` oppure `aleva_private.alpha_users`. Le allowlist sono inizialmente vuote e non sono accessibili ai ruoli anonimo o autenticato. Gli utenti ordinari non ottengono privilegi amministrativi. La funzione di controllo usa un percorso di ricerca fisso e non espone le allowlist. La creazione di un outfit e delle relative righe è atomica; le FK verificano anche la proprietà dei capi.
